@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Book</title>
+<style>
+:root{color-scheme:light;--bg:#e9e7fb;--page:#fff;--ink:#1f1b45;--mute:#66628a;--line:#dedcf2;--field:#f6f5fd;--accent:#4f3fd1;--on:#fff;--bad:#c02650;--head:#4f3fd1}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#100e22;--page:#1b1835;--ink:#eeecff;--mute:#a9a5cc;--line:#332f5c;--field:#232044;--accent:#a99cff;--on:#16122e;--bad:#ff93ab;--head:#33288f}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:32px 16px}
+main{max-width:500px;margin:auto;background:var(--page);border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(40,25,120,.22)}
+header{background:var(--head);color:#fff;padding:28px 24px 44px}
+h1{margin:0;font-size:2rem;line-height:1.2}
+header p{margin:6px 0 0;color:#dcd8ff}
+form{display:grid;gap:12px;margin:-24px 16px 0;padding:18px;background:var(--page);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(40,25,120,.14)}
+label{font-size:.9rem;font-weight:600;color:var(--mute)}
+input{display:block;width:100%;margin-top:4px;padding:11px 14px;font:inherit;font-weight:400;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:11px 16px;border:0;background:var(--accent);color:var(--on);transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.12)}
+button:active{transform:scale(.97)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#msg{min-height:1.5em;margin:10px 24px;font-weight:600;color:var(--accent)}
+#msg.bad{color:var(--bad)}
+.find{display:block;margin:0 24px}
+ul{list-style:none;margin:0;padding:12px 16px 20px}
+li{display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:14px}
+li.empty{justify-content:center;border-style:dashed;color:var(--mute);padding:28px 12px}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.info{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.info small{display:block;color:var(--mute);font-weight:400;font-size:.95rem}
+li button{background:transparent;color:var(--bad);border:1px solid var(--line);padding:6px 10px;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Contact Book</h1><p id="count"></p></header>
+  <form id="form">
+    <label>Full name <input id="name" autocomplete="off"></label>
+    <label>Phone number <input id="phone" type="tel" autocomplete="off"></label>
+    <button>Add contact</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <label class="find">Find a contact <input id="search" type="search" placeholder="Type a name"></label>
+  <ul id="list"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let contacts = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('contacts'));
+  if (Array.isArray(saved)) contacts = saved;
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem('contacts', JSON.stringify(contacts)); return true; }
+  catch (e) { return false; }
+}
+
+function say(text, bad) {
+  $('msg').textContent = text;
+  $('msg').className = bad ? 'bad' : '';
+}
+
+const titleCase = s => s.trim().replace(/\s+/g, ' ').toLowerCase()
+  .replace(/(^| )\S/g, c => c.toUpperCase());
+
+function render() {
+  const n = contacts.length;
+  $('count').textContent = n + (n === 1 ? ' contact' : ' contacts') + ' saved';
+  const q = $('search').value.trim().toLowerCase();
+  const shown = contacts
+    .filter(c => c.name.toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  $('list').replaceChildren(...shown.map(c => {
+    const li = document.createElement('li');
+    const info = document.createElement('div');
+    const phone = document.createElement('small');
+    const del = document.createElement('button');
+    phone.textContent = c.phone;
+    info.className = 'info';
+    info.append(c.name, phone);
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.textContent = c.name.split(' ').slice(0, 2).map(w => w[0]).join('');
+    avatar.style.background = ['#4f3fd1', '#b8326e', '#0f766e', '#a85410', '#2563c9'][c.name.charCodeAt(0) % 5];
+    avatar.setAttribute('aria-hidden', 'true');
+    del.textContent = 'Delete';
+    del.onclick = () => {
+      if (del.textContent === 'Delete') { del.textContent = 'Confirm delete'; return; }
+      contacts = contacts.filter(x => x !== c);
+      const ok = save();
+      render();
+      say(ok ? c.name + ' deleted.' : 'Deleted, but the change could not be saved.', !ok);
+    };
+    li.append(avatar, info, del);
+    return li;
+  }));
+  if (!shown.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = contacts.length ? 'No contact matches that name.' : 'No contacts yet. Add your first one above.';
+    $('list').append(li);
+  }
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const name = titleCase($('name').value);
+  const phone = $('phone').value.trim();
+  if (!name) return say('Enter a name.', true);
+  if (!/^\+?\d+$/.test(phone)) return say('Use digits only.', true);
+  if (contacts.some(c => c.name === name)) return say(name + ' is already in your contacts.', true);
+  contacts.push({ name, phone });
+  const ok = save();
+  e.target.reset();
+  $('search').value = '';
+  render();
+  say(ok ? name + ' saved.' : 'Added, but this browser would not save it.', !ok);
+};
+
+$('search').oninput = render;
+render();
+</script>
+</body>
+</html>
