@@ -1,125 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact Book</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact book</title>
+<meta name="claude:search" content="A phone-friendly contact book. Add, search, edit and delete names with 10-digit phone numbers, saved in your browser. It has a colorful frosted-glass look; also called a phone book.">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{color-scheme:light;--bg:#e9e7fb;--page:#fff;--ink:#1f1b45;--mute:#66628a;--line:#dedcf2;--field:#f6f5fd;--accent:#4f3fd1;--on:#fff;--bad:#c02650;--head:#4f3fd1}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#100e22;--page:#1b1835;--ink:#eeecff;--mute:#a9a5cc;--line:#332f5c;--field:#232044;--accent:#a99cff;--on:#16122e;--bad:#ff93ab;--head:#33288f}}
+:root{color-scheme:light;--bg:#eef2f1;--card:#fff;--ink:#14282b;--mute:#566b6e;--line:#cbd8d6;--accent:#0f6b67;--on:#fff;--bad:#a3263a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1d1f;--card:#182a2d;--ink:#e6f0ee;--mute:#9bb2b3;--line:#2d474a;--accent:#63c7bd;--on:#08201f;--bad:#ff94a3}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1d1f;--card:#182a2d;--ink:#e6f0ee;--mute:#9bb2b3;--line:#2d474a;--accent:#63c7bd;--on:#08201f;--bad:#ff94a3}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:32px 16px}
-main{max-width:500px;margin:auto;background:var(--page);border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(40,25,120,.22)}
-header{background:var(--head);color:#fff;padding:28px 24px 44px}
-h1{margin:0;font-size:2rem;line-height:1.2}
-header p{margin:6px 0 0;color:#dcd8ff}
-form{display:grid;gap:12px;margin:-24px 16px 0;padding:18px;background:var(--page);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(40,25,120,.14)}
-label{font-size:.9rem;font-weight:600;color:var(--mute)}
-input{display:block;width:100%;margin-top:4px;padding:11px 14px;font:inherit;font-weight:400;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px}
-button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:11px 16px;border:0;background:var(--accent);color:var(--on);transition:transform .1s,filter .15s}
-button:hover{filter:brightness(1.12)}
-button:active{transform:scale(.97)}
-input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#msg{min-height:1.5em;margin:10px 24px;font-weight:600;color:var(--accent)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:20px 16px}
+h1{font:600 2rem Georgia,serif;margin:0 0 16px}
+form{display:grid;gap:10px;background:var(--card);padding:16px;border-radius:14px}
+label{display:grid;gap:4px;color:var(--mute);font-size:.9rem}
+input{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button,.call{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#msg{min-height:1.5em;margin:10px 0;color:var(--accent)}
 #msg.bad{color:var(--bad)}
-.find{display:block;margin:0 24px}
-ul{list-style:none;margin:0;padding:12px 16px 20px}
-li{display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:14px}
-li.empty{justify-content:center;border-style:dashed;color:var(--mute);padding:28px 12px}
-.avatar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
-.info{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
-.info small{display:block;color:var(--mute);font-weight:400;font-size:.95rem}
-li button{background:transparent;color:var(--bad);border:1px solid var(--line);padding:6px 10px;font-size:.85rem}
+h2{font:600 1.1rem Georgia,serif;color:var(--accent);border-bottom:2px solid var(--accent);margin:18px 0 0}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 0;border-bottom:1px solid var(--line)}
+li b{display:block;overflow-wrap:anywhere}
+li span{color:var(--mute)}
+.row{display:flex;gap:8px;margin-top:8px}
+.del{color:var(--bad)}
+:root{--bg:#e9e6ff;--ink:#1d1740;--mute:#45406b;--accent:#4a2fb0;--bad:#9c1c45;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.85);--a:#8fd3ff;--b:#ff9fd0;--c:#b7a4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120e2b;--ink:#f3f0ff;--mute:#c6c0e8;--accent:#cbbdff;--bad:#ffa3bd;--glass:rgba(255,255,255,.09);--edge:rgba(255,255,255,.2);--a:#12618f;--b:#8c2469;--c:#4b35b5}}
+:root[data-theme="dark"]{--bg:#120e2b;--ink:#f3f0ff;--mute:#c6c0e8;--accent:#cbbdff;--bad:#ffa3bd;--glass:rgba(255,255,255,.09);--edge:rgba(255,255,255,.2);--a:#12618f;--b:#8c2469;--c:#4b35b5}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 10% 10%,var(--a),transparent 45%),radial-gradient(circle at 95% 35%,var(--b),transparent 45%),radial-gradient(circle at 25% 90%,var(--c),transparent 55%)}
+h1{font:700 2.2rem system-ui,sans-serif;letter-spacing:-.02em}
+form,li,#q,#list>p{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 8px 28px rgba(40,20,100,.16)}
+form{border-radius:24px;padding:20px}
+input{background:var(--glass);border-color:var(--edge);border-radius:14px}
+#q{border-radius:999px;padding-inline:18px}
+button,.call{border-radius:999px;background:var(--glass);border-color:var(--edge);transition:transform .12s}
+button:active,.call:active{transform:scale(.95)}
+.main{background:linear-gradient(135deg,#5b4be0,#b0368f);color:#fff;border-color:rgba(255,255,255,.4)}
+.row>*{flex:1}
+h2{font:700 1.1rem system-ui,sans-serif;border:0;margin:18px 4px 8px}
+li{border-radius:20px;padding:14px;margin-bottom:10px}
+li b{font-size:1.1rem}
+#list>p{border-radius:20px;padding:16px;text-align:center}
+header{text-align:center;margin:8px 0 22px}
+h1{font-size:2.5rem;margin:0;background:linear-gradient(100deg,#5b4be0,#c2378f);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1{background-image:linear-gradient(100deg,#b9aaff,#ff9fd0)}}
+:root[data-theme="dark"] h1{background-image:linear-gradient(100deg,#b9aaff,#ff9fd0)}
+#count{margin:4px 0 0;color:var(--mute)}
+.head{display:flex;gap:14px;align-items:center}
+.head>div{min-width:0}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 65% 45%),hsl(calc(var(--h) + 50) 70% 35%));box-shadow:0 0 0 3px var(--edge)}
+.row{margin-top:12px}
+.main{box-shadow:0 8px 20px rgba(110,60,200,.35)}
+#save{min-height:50px;margin-top:4px}
+input:focus{border-color:var(--accent)}
+header::before{content:"👥";display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;font-size:2.3rem;border-radius:28px;background:linear-gradient(135deg,#7c6cff,#e65aa8 60%,#ffb27a);box-shadow:0 14px 36px rgba(160,70,210,.45),inset 0 2px 0 rgba(255,255,255,.6)}
+body::before{animation:drift 14s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;width:220px;height:220px;right:-60px;bottom:8%;z-index:-1;border-radius:50%;background:linear-gradient(135deg,#ffb27a,#e65aa8);opacity:.55;filter:blur(6px);animation:drift 9s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(-24px,30px) scale(1.08)}}
+form,li{background-image:linear-gradient(140deg,rgba(255,255,255,.3),transparent 45%);box-shadow:0 16px 40px rgba(60,30,140,.2),inset 0 1px 0 var(--edge)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(form,li){background-image:linear-gradient(140deg,rgba(255,255,255,.1),transparent 45%)}}
+:root[data-theme="dark"] :is(form,li){background-image:linear-gradient(140deg,rgba(255,255,255,.1),transparent 45%)}
+.main{background:linear-gradient(100deg,#5b4be0,#b0368f,#b84a2b)}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}button,.call{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Contact Book</h1><p id="count"></p></header>
-  <form id="form">
-    <label>Full name <input id="name" autocomplete="off"></label>
-    <label>Phone number <input id="phone" type="tel" autocomplete="off"></label>
-    <button>Add contact</button>
-  </form>
-  <p id="msg" role="status"></p>
-  <label class="find">Find a contact <input id="search" type="search" placeholder="Type a name"></label>
-  <ul id="list"></ul>
+<header><h1>Contact book</h1><p id="count"></p></header>
+<form id="f" novalidate>
+<label>Full name<input id="name" autocomplete="off" autocapitalize="words"></label>
+<label>Phone number (10 digits)<input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+<button class="main" id="save">Save contact</button>
+</form>
+<p id="msg" role="status"></p>
+<input id="q" type="search" placeholder="Find by name or number" aria-label="Find a contact">
+<div id="list"></div>
 </main>
 <script>
-const $ = id => document.getElementById(id);
-let contacts = [];
-try {
-  const saved = JSON.parse(localStorage.getItem('contacts'));
-  if (Array.isArray(saved)) contacts = saved;
-} catch (e) {}
-
-function save() {
-  try { localStorage.setItem('contacts', JSON.stringify(contacts)); return true; }
-  catch (e) { return false; }
-}
-
-function say(text, bad) {
-  $('msg').textContent = text;
-  $('msg').className = bad ? 'bad' : '';
-}
-
-const titleCase = s => s.trim().replace(/\s+/g, ' ').toLowerCase()
-  .replace(/(^| )\S/g, c => c.toUpperCase());
-
-function render() {
-  const n = contacts.length;
-  $('count').textContent = n + (n === 1 ? ' contact' : ' contacts') + ' saved';
-  const q = $('search').value.trim().toLowerCase();
-  const shown = contacts
-    .filter(c => c.name.toLowerCase().includes(q))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  $('list').replaceChildren(...shown.map(c => {
-    const li = document.createElement('li');
-    const info = document.createElement('div');
-    const phone = document.createElement('small');
-    const del = document.createElement('button');
-    phone.textContent = c.phone;
-    info.className = 'info';
-    info.append(c.name, phone);
-    const avatar = document.createElement('span');
-    avatar.className = 'avatar';
-    avatar.textContent = c.name.split(' ').slice(0, 2).map(w => w[0]).join('');
-    avatar.style.background = ['#4f3fd1', '#b8326e', '#0f766e', '#a85410', '#2563c9'][c.name.charCodeAt(0) % 5];
-    avatar.setAttribute('aria-hidden', 'true');
-    del.textContent = 'Delete';
-    del.onclick = () => {
-      if (del.textContent === 'Delete') { del.textContent = 'Confirm delete'; return; }
-      contacts = contacts.filter(x => x !== c);
-      const ok = save();
-      render();
-      say(ok ? c.name + ' deleted.' : 'Deleted, but the change could not be saved.', !ok);
+const $=id=>document.getElementById(id), KEY='contacts';
+let contacts={}, pending=null, armed=null;
+try{contacts=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(contacts));return true}catch(e){return false}}
+function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  const q=$('q').value.trim().toLowerCase(), list=$('list');
+  list.textContent='';
+  const total=Object.keys(contacts).length;
+  $('count').textContent=total===1?'1 person saved':total+' people saved';
+  const names=Object.keys(contacts).sort((a,b)=>a.localeCompare(b));
+  const shown=names.filter(n=>n.toLowerCase().includes(q)||contacts[n].includes(q));
+  if(!shown.length){list.append(el('p',names.length?'No contact matches that search.':'No contacts yet. Add your first one above.'));return}
+  let letter='', ul;
+  for(const n of shown){
+    const first=Array.from(n)[0].toUpperCase();
+    if(first!==letter){letter=first;ul=el('ul');list.append(el('h2',letter),ul)}
+    const li=el('li'), row=el('div','','row'), edit=el('button','Edit'), del=el('button',armed===n?'Tap again to delete':'Delete','del');
+    edit.onclick=()=>{$('name').value=n;$('phone').value=contacts[n];$('name').focus();say('Change the number, then save.')};
+    del.onclick=()=>{
+      if(armed!==n){armed=n;render();return}
+      delete contacts[n];armed=null;
+      say(store()?n+' deleted.':'Deleted for now, but this browser could not save the change.');render();
     };
-    li.append(avatar, info, del);
-    return li;
-  }));
-  if (!shown.length) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = contacts.length ? 'No contact matches that name.' : 'No contacts yet. Add your first one above.';
-    $('list').append(li);
+    row.append(edit,del);
+    const head=el('div','','head'), av=el('i',n.split(' ').slice(0,2).map(w=>Array.from(w)[0]).join('').toUpperCase(),'av'), info=el('div');
+    av.style.setProperty('--h',Array.from(n).reduce((s,c)=>s+c.codePointAt(0)*47,0)%360);
+    info.append(el('b',n),el('span',contacts[n]));head.append(av,info);
+    li.append(head,row);
+    ul.append(li);
   }
 }
-
-$('form').onsubmit = e => {
+$('f').onsubmit=e=>{
   e.preventDefault();
-  const name = titleCase($('name').value);
-  const phone = $('phone').value.trim();
-  if (!name) return say('Enter a name.', true);
-  if (!/^\+?\d+$/.test(phone)) return say('Use digits only.', true);
-  if (contacts.some(c => c.name === name)) return say(name + ' is already in your contacts.', true);
-  contacts.push({ name, phone });
-  const ok = save();
-  e.target.reset();
-  $('search').value = '';
-  render();
-  say(ok ? name + ' saved.' : 'Added, but this browser would not save it.', !ok);
+  const name=$('name').value.trim().replace(/\s+/g,' ').split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  const phone=$('phone').value.trim();
+  if(!name)return say('Enter a name.',true);
+  if(!/^\d{10}$/.test(phone))return say('Enter a phone number with exactly 10 digits.',true);
+  const old=Object.keys(contacts).find(n=>n.toLowerCase()===name.toLowerCase());
+  if(old&&contacts[old]!==phone&&pending!==name+phone){pending=name+phone;return say(old+' is already saved. Tap Save again to replace the number.',true)}
+  if(old)delete contacts[old];
+  contacts[name]=phone;pending=null;
+  say(store()?name+' saved.':'Added for now, but this browser could not save it.',false);
+  $('f').reset();render();
 };
-
-$('search').oninput = render;
+$('q').oninput=()=>{armed=null;render()};
 render();
 </script>
 </body>
